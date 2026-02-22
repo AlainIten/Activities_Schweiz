@@ -210,14 +210,21 @@
   }
 
   async function apiSave(list){
-    const t = await ensureToken();
-    const r = await fetch(API_URL + "?token=" + encodeURIComponent(t), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: list })
-    });
-    const data = await r.json();
-    if (!data.ok) throw new Error(data.error || "SAVE failed");
+  const t = await ensureToken();
+
+  const form = new URLSearchParams();
+  form.set("token", t);
+  form.set("items", JSON.stringify(list)); // JSON als Textfeld
+
+  const r = await fetch(API_URL, {
+    method: "POST",
+    body: form
+    // WICHTIG: keine headers setzen!
+  });
+
+  // Apps Script antwortet trotzdem JSON
+  const data = await r.json();
+  if (!data.ok) throw new Error(data.error || "SAVE failed");
   }
 
   function getCategories(){
