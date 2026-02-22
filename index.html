@@ -4,37 +4,572 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Sachä wo z Müüsli u ds Tigerli chöi machä</title>
+
   <style>
-    :root{--bg:#0b0f14;--panel:#101824;--muted:#7f93ad;--text:#e7eef7;--accent:#6ee7ff;--danger:#ff6b6b}
+    :root{
+      --bg:#0b0f14; --panel:#101824; --muted:#7f93ad; --text:#e7eef7;
+      --accent:#6ee7ff; --danger:#ff6b6b; --line:#1f2a3a; --field:#0e1622;
+    }
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text)}
-    header{padding:18px 16px;border-bottom:1px solid #1f2a3a;background:linear-gradient(180deg,#0b0f14,#0b0f14 60%,#081019);position:sticky;top:0;z-index:10}
-    h1{margin:0 0 6px;font-size:18px;letter-spacing:.2px}
-    .sub{color:var(--muted);font-size:13px;line-height:1.4}
-    main{max-width:1200px;margin:0 auto;padding:14px}
-    .card{background:var(--panel);border:1px solid #1f2a3a;border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-    .muted{color:var(--muted);font-size:12px}
-    input,select,button,.btnlike{border-radius:10px;border:1px solid #223149;background:#0e1622;color:var(--text);padding:10px;outline:none}
-    button,.btnlike{cursor:pointer;border:1px solid #2a3f5c;background:#0f1b2a}
-    button:hover,.btnlike:hover{border-color:#3a5a83}
+    header{
+      padding:16px 14px; border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg,#0b0f14,#0b0f14 60%, #081019);
+      position:sticky; top:0; z-index:20;
+    }
+    h1{margin:0 0 6px;font-size:18px}
+    .sub{color:var(--muted);font-size:13px;line-height:1.35}
+    main{max-width:1100px;margin:0 auto;padding:14px}
+
+    .card{
+      background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:12px; box-shadow:0 8px 24px rgba(0,0,0,.25);
+    }
+
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .muted{color:var(--muted); font-size:12px}
+    input,select,button{
+      border-radius:12px; border:1px solid #223149; background:var(--field);
+      color:var(--text); padding:10px 10px; outline:none;
+    }
+    input::placeholder{color:#5f738d}
+    button{cursor:pointer; border:1px solid #2a3f5c; background:#0f1b2a}
+    button:hover{border-color:#3a5a83}
     .btn-accent{border-color:#3aa9c5}
-    .btn-accent:hover{border-color:#6ee7ff}
+    .btn-accent:hover{border-color:var(--accent)}
     .btn-danger{border-color:#5c2a2a}
     .btn-danger:hover{border-color:var(--danger)}
-    .check{width:18px;height:18px;accent-color:var(--accent)}
-    table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden}
-    th,td{text-align:left;padding:10px;border-bottom:1px solid #1f2a3a;vertical-align:top}
-    th{color:#b8c7db;font-size:12px;letter-spacing:.6px;text-transform:uppercase;background:#0c1420;position:sticky;top:162px;z-index:5}
+    .check{width:20px;height:20px;accent-color:var(--accent)}
+
+    /* Desktop table */
+    .tableWrap{overflow:auto; border-radius:12px; border:1px solid #223149; max-height:62vh}
+    table{width:100%; border-collapse:separate; border-spacing:0}
+    th,td{padding:10px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left}
+    th{font-size:12px; color:#b8c7db; letter-spacing:.6px; text-transform:uppercase; background:#0c1420; position:sticky; top:0; z-index:5}
     td{font-size:13px}
-    a{color:var(--accent);text-decoration:none}
+    a{color:var(--accent); text-decoration:none}
     a:hover{text-decoration:underline}
-    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    @media (max-width:980px){th{top:212px}}
+
+    /* Mobile cards list */
+    .mobileList{display:none}
+    .itemCard{
+      border:1px solid #223149; border-radius:14px; padding:12px; background:#0b121c;
+      display:grid; gap:8px;
+    }
+    .itemTop{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+    .itemTitle{font-weight:700}
+    .pill{font-size:12px; color:#0b0f14; background:var(--accent); padding:3px 8px; border-radius:999px; font-weight:700}
+    .itemMeta{display:grid; gap:4px; color:var(--muted); font-size:12px}
+    .itemActions{display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:2px}
+    .dangerMini{padding:8px 10px}
+
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .gridButtons{display:flex; gap:10px; flex-wrap:wrap}
+
+    /* Make it really mobile */
+    @media (max-width: 780px){
+      main{padding:12px}
+      .grid2{grid-template-columns:1fr}
+      .tableWrap{display:none}
+      .mobileList{display:grid; gap:10px}
+      header{position:sticky}
+    }
+
+    /* Invisible-but-clickable file input (mobile-safe) */
+    #importFile{
+      position:absolute; left:-9999px; width:1px; height:1px;
+      opacity:0; pointer-events:none;
+    }
   </style>
 </head>
+
 <body>
 <header>
+  <h1>Sachä wo z Müüsli u ds Tigerli chöi machä <span class="pill">CH</span></h1>
+  <div class="sub">Online gespeichert (Google Sheet). Auf dem Handy: Kartenansicht. Export/Import für Backup & Massen-Upload.</div>
+
+  <div class="row" style="margin-top:10px">
+    <input id="search" placeholder="Suche (Name, Ort, Link, Kategorie) …" style="flex:1; min-width:220px" />
+    <select id="categoryFilter" style="min-width:170px">
+      <option value="">Alle Kategorien</option>
+    </select>
+    <select id="doneFilter" style="min-width:160px">
+      <option value="all">Alle</option>
+      <option value="open">Nur offen</option>
+      <option value="done">Nur gemacht</option>
+    </select>
+    <button id="randomOpen" class="btn-accent">🎲 Zufällig</button>
+    <button id="resetFilters">Reset</button>
+  </div>
+
+  <div class="row" style="margin-top:8px; justify-content:space-between">
+    <div class="muted" id="stats"></div>
+    <div class="gridButtons">
+      <button id="exportJson" class="btn-accent">Export JSON</button>
+      <button id="importBtn" class="btn-accent">Import JSON</button>
+      <button id="clearToken">Token löschen</button>
+    </div>
+  </div>
+
+  <input id="importFile" type="file" accept="application/json" />
+</header>
+
+<main>
+  <section class="card">
+    <!-- Desktop -->
+    <div class="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="min-width:240px;">Name</th>
+            <th style="min-width:140px;">Ort</th>
+            <th style="min-width:220px;">Link</th>
+            <th style="min-width:160px;">Kategorie</th>
+            <th style="min-width:100px;">Gemacht</th>
+            <th style="min-width:70px;"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Mobile -->
+    <div class="mobileList" id="mobileList"></div>
+  </section>
+
+  <div style="height:14px"></div>
+
+  <section class="card">
+    <h2 style="margin:0 0 10px;font-size:16px">Neuen Eintrag hinzufügen</h2>
+
+    <div class="grid2" style="margin-bottom:10px">
+      <input id="fName" placeholder="Name (Pflicht)" />
+      <input id="fPlace" placeholder="Ort" />
+    </div>
+
+    <div class="grid2" style="margin-bottom:10px">
+      <input id="fLink" placeholder="Link (https://…)" />
+      <input id="fCategory" placeholder="Kategorie" />
+    </div>
+
+    <div class="row">
+      <button id="addBtn" class="btn-accent">Speichern</button>
+      <button id="wipeAll" class="btn-danger">Alles löschen</button>
+    </div>
+
+    <div class="muted" style="margin-top:8px">
+      Import-Tipp: Wenn du dein altes Offline-JSON importierst, werden Duplikate (Name+Ort) automatisch übersprungen.
+    </div>
+  </section>
+</main>
+
+<script>
+  // ✅ Deine Apps Script Web-App URL
+  const API_URL = "https://script.google.com/macros/s/AKfycbwJYXPeoWAO7PFvop_PFBj22awBmoAOcUrMRBJMY7x3yYQ8pOtKsMYDOd0KCGBlan2ilQ/exec";
+
+  const TOKEN_STORAGE = "mueuesli_token";
+  let token = localStorage.getItem(TOKEN_STORAGE) || "";
+  let items = [];
+
+  const norm = (s) => (s || "").toLowerCase().trim();
+  const uid = () => Math.random().toString(36).slice(2,10) + "-" + Date.now().toString(36);
+
+  // akzeptiert: {category,name,place,link,done} UND {Kategorie, Name, Ort ...} (etwas tolerant)
+  function migrateItem(x){
+    const obj = x || {};
+    const pick = (...keys) => {
+      for (const k of keys){
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") return obj[k];
+      }
+      return "";
+    };
+    const doneVal = obj.done ?? obj.Done ?? obj.gemacht ?? obj.Gemacht ?? false;
+
+    return {
+      id: String(obj.id || obj.ID || uid()),
+      name: String(pick("name","Name","titel","Titel")),
+      place: String(pick("place","Place","ort","Ort")),
+      link: String(pick("link","Link","url","URL","website","Website")),
+      category: String(pick("category","Category","kategorie","Kategorie")),
+      done: (doneVal === true || doneVal === "true" || doneVal === 1 || doneVal === "1" || doneVal === "yes")
+    };
+  }
+
+  async function ensureToken(){
+    if (token) return token;
+    token = prompt("Token eingeben:") || "";
+    localStorage.setItem(TOKEN_STORAGE, token);
+    return token;
+  }
+
+  async function apiGet(){
+    const r = await fetch(API_URL, { cache: "no-store" });
+    const data = await r.json();
+    if (!data.ok) throw new Error(data.error || "GET failed");
+    return Array.isArray(data.items) ? data.items : [];
+  }
+
+  async function apiSave(list){
+    const t = await ensureToken();
+    const r = await fetch(API_URL + "?token=" + encodeURIComponent(t), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: list })
+    });
+    const data = await r.json();
+    if (!data.ok) throw new Error(data.error || "SAVE failed");
+  }
+
+  function getCategories(){
+    const set = new Set(items.map(i => (i.category||"").trim()).filter(Boolean));
+    return Array.from(set).sort((a,b)=>a.localeCompare(b,"de"));
+  }
+
+  function syncCategoryDropdown(){
+    const sel = document.getElementById("categoryFilter");
+    const current = sel.value;
+    sel.innerHTML = "";
+    const all = document.createElement("option");
+    all.value = ""; all.textContent = "Alle Kategorien";
+    sel.appendChild(all);
+
+    for (const c of getCategories()){
+      const o = document.createElement("option");
+      o.value = c; o.textContent = c;
+      sel.appendChild(o);
+    }
+    sel.value = Array.from(sel.options).some(o => o.value === current) ? current : "";
+  }
+
+  function filtered(){
+    const q = norm(document.getElementById("search").value);
+    const cat = document.getElementById("categoryFilter").value;
+    const doneMode = document.getElementById("doneFilter").value;
+
+    return items.filter(i => {
+      const hay = `${i.name} ${i.place} ${i.link} ${i.category}`.toLowerCase();
+      const okQ = !q || hay.includes(q);
+      const okC = !cat || (i.category||"") === cat;
+      const okD = doneMode==="all" ? true : doneMode==="done" ? i.done : !i.done;
+      return okQ && okC && okD;
+    });
+  }
+
+  function render(){
+    syncCategoryDropdown();
+    const f = filtered();
+
+    const doneCount = items.filter(i=>i.done).length;
+    const openCount = items.length - doneCount;
+    document.getElementById("stats").textContent =
+      `${f.length} von ${items.length} · Offen: ${openCount} · Gemacht: ${doneCount}`;
+
+    // Desktop table
+    const tbody = document.getElementById("tbody");
+    tbody.innerHTML = "";
+
+    // Mobile list
+    const ml = document.getElementById("mobileList");
+    ml.innerHTML = "";
+
+    f.forEach(i => {
+      // --- Desktop row
+      const tr = document.createElement("tr");
+
+      const tdN = document.createElement("td"); tdN.textContent = i.name;
+      const tdP = document.createElement("td"); tdP.textContent = i.place;
+
+      const tdL = document.createElement("td");
+      if (i.link){
+        const a = document.createElement("a");
+        a.href=i.link; a.target="_blank"; a.rel="noopener";
+        a.textContent = i.link.replace(/^https?:\/\//,"");
+        tdL.appendChild(a);
+      }
+
+      const tdC = document.createElement("td"); tdC.textContent = i.category;
+
+      const tdD = document.createElement("td");
+      const cb = document.createElement("input");
+      cb.type="checkbox"; cb.className="check"; cb.checked=!!i.done;
+      cb.onchange = async () => toggleDone(i.id, cb.checked);
+      tdD.appendChild(cb);
+
+      const tdA = document.createElement("td");
+      const del = document.createElement("button");
+      del.className="btn-danger";
+      del.textContent="🗑️";
+      del.onclick = async () => removeItem(i.id);
+      tdA.appendChild(del);
+
+      tr.append(tdN, tdP, tdL, tdC, tdD, tdA);
+      tbody.appendChild(tr);
+
+      // --- Mobile card
+      const card = document.createElement("div");
+      card.className = "itemCard";
+
+      const top = document.createElement("div");
+      top.className = "itemTop";
+
+      const left = document.createElement("div");
+      left.style.display = "grid";
+      left.style.gap = "4px";
+
+      const title = document.createElement("div");
+      title.className = "itemTitle";
+      title.textContent = i.name || "(ohne Name)";
+
+      const meta = document.createElement("div");
+      meta.className = "itemMeta";
+      meta.innerHTML =
+        `${i.place ? "📍 " + escapeHtml(i.place) : ""}` +
+        `${i.category ? (i.place ? "<br>" : "") + "🏷️ " + escapeHtml(i.category) : ""}`;
+
+      left.append(title);
+      if (i.place || i.category) left.append(meta);
+
+      const right = document.createElement("div");
+      right.style.display = "grid";
+      right.style.justifyItems = "end";
+      right.style.gap = "8px";
+
+      const doneWrap = document.createElement("label");
+      doneWrap.style.display="flex";
+      doneWrap.style.gap="8px";
+      doneWrap.style.alignItems="center";
+
+      const cb2 = document.createElement("input");
+      cb2.type="checkbox"; cb2.className="check"; cb2.checked=!!i.done;
+      cb2.onchange = async () => toggleDone(i.id, cb2.checked);
+
+      const doneTxt = document.createElement("span");
+      doneTxt.className="muted";
+      doneTxt.textContent="Gemacht";
+
+      doneWrap.append(cb2, doneTxt);
+
+      const del2 = document.createElement("button");
+      del2.className="btn-danger dangerMini";
+      del2.textContent="🗑️ Löschen";
+      del2.onclick = async () => removeItem(i.id);
+
+      right.append(doneWrap, del2);
+
+      top.append(left, right);
+
+      const linkRow = document.createElement("div");
+      if (i.link){
+        const a2 = document.createElement("a");
+        a2.href=i.link; a2.target="_blank"; a2.rel="noopener";
+        a2.textContent = "🔗 " + i.link.replace(/^https?:\/\//,"");
+        linkRow.appendChild(a2);
+      }
+
+      card.append(top);
+      if (i.link) card.append(linkRow);
+
+      ml.appendChild(card);
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  async function toggleDone(id, value){
+    const before = items.map(x => ({...x}));
+    items = items.map(x => x.id === id ? {...x, done: value} : x);
+    try { await apiSave(items); }
+    catch(e){
+      alert("Speichern fehlgeschlagen: " + e.message);
+      items = before;
+    }
+    render();
+  }
+
+  async function removeItem(id){
+    if(!confirm("Eintrag wirklich löschen?")) return;
+    const before = items.slice();
+    items = items.filter(x=>x.id!==id);
+    try { await apiSave(items); }
+    catch(e){
+      alert("Speichern fehlgeschlagen: " + e.message);
+      items = before;
+    }
+    render();
+  }
+
+  async function addItem(){
+    const name = document.getElementById("fName").value.trim();
+    if(!name){ alert("Bitte mindestens 'Name' ausfüllen."); return; }
+
+    const place = document.getElementById("fPlace").value.trim();
+    const link = document.getElementById("fLink").value.trim();
+    const category = document.getElementById("fCategory").value.trim();
+
+    const newItem = migrateItem({ id: uid(), name, place, link, category, done:false });
+    const before = items.slice();
+    items.unshift(newItem);
+
+    try { await apiSave(items); }
+    catch(e){
+      alert("Speichern fehlgeschlagen: " + e.message);
+      items = before;
+      return;
+    }
+
+    document.getElementById("fName").value="";
+    document.getElementById("fPlace").value="";
+    document.getElementById("fLink").value="";
+    document.getElementById("fCategory").value="";
+    render();
+  }
+
+  function exportJson(){
+    const blob = new Blob([JSON.stringify(items,null,2)],{type:"application/json"});
+    const a = document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=`paar-ideen_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // Import: Merge (no duplicates by name+place)
+  function importJsonFile(file){
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try{
+        const data = JSON.parse(reader.result);
+
+        // akzeptiere: {items:[...]} oder direkt [...]
+        const list = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : null);
+        if(!list) throw new Error("JSON muss eine Liste sein (oder {items:[...]})");
+
+        const keyOf = (x) => `${norm(x.name)}|${norm(x.place)}`;
+        const existing = new Set(items.map(keyOf));
+
+        const incoming = list.map(migrateItem)
+          .filter(x => x.name)
+          .filter(x => {
+            const k = keyOf(x);
+            if(existing.has(k)) return false;
+            existing.add(k);
+            return true;
+          });
+
+        if(!incoming.length){
+          alert("Import: Keine neuen Einträge (alles doppelt oder leer).");
+          return;
+        }
+
+        const before = items.slice();
+        items = [...incoming, ...items];
+
+        try { await apiSave(items); }
+        catch(e){
+          items = before;
+          alert("Import fehlgeschlagen (Speichern): " + e.message);
+          return;
+        }
+
+        render();
+        alert(`Import erfolgreich: ${incoming.length} neue Einträge übernommen!`);
+      } catch(e){
+        alert("Import fehlgeschlagen: " + e.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function pickRandomOpen(){
+    const q = norm(document.getElementById("search").value);
+    const cat = document.getElementById("categoryFilter").value;
+
+    const pool = items.filter(i=>{
+      if(i.done) return false;
+      const hay = `${i.name} ${i.place} ${i.link} ${i.category}`.toLowerCase();
+      const okQ = !q || hay.includes(q);
+      const okC = !cat || i.category === cat;
+      return okQ && okC;
+    });
+
+    if(!pool.length){ alert("Keine offenen Einträge für diese Filter/Suche."); return; }
+
+    const c = pool[Math.floor(Math.random()*pool.length)];
+    const msg = `🎲 Vorschlag:\n\n${c.name}\n${c.place?("Ort: "+c.place+"\n"):""}${c.category?("Kategorie: "+c.category+"\n"):""}${c.link?("\nLink öffnen?"):""}`;
+
+    if(c.link){
+      if(confirm(msg)) window.open(c.link,"_blank","noopener");
+    }else{
+      alert(msg);
+    }
+  }
+
+  async function wipeAll(){
+    if(!confirm("Wirklich ALLES löschen?")) return;
+    const before = items.slice();
+    items = [];
+    try { await apiSave(items); }
+    catch(e){
+      items = before;
+      alert("Löschen fehlgeschlagen: " + e.message);
+    }
+    render();
+  }
+
+  // Wire up
+  document.getElementById("search").addEventListener("input", render);
+  document.getElementById("doneFilter").addEventListener("change", render);
+  document.getElementById("categoryFilter").addEventListener("change", render);
+
+  document.getElementById("resetFilters").onclick = () => {
+    document.getElementById("search").value="";
+    document.getElementById("categoryFilter").value="";
+    document.getElementById("doneFilter").value="all";
+    render();
+  };
+
+  document.getElementById("randomOpen").onclick = pickRandomOpen;
+  document.getElementById("addBtn").onclick = addItem;
+  document.getElementById("exportJson").onclick = exportJson;
+
+  // ✅ Import zuverlässig: echter Button -> direkt File Picker
+  document.getElementById("importBtn").onclick = () => {
+    const inp = document.getElementById("importFile");
+    inp.value = ""; // reset
+    inp.click();
+  };
+  document.getElementById("importFile").addEventListener("change",(e)=>{
+    const f = e.target.files && e.target.files[0];
+    if(f) importJsonFile(f);
+  });
+
+  document.getElementById("clearToken").onclick = () => {
+    if(!confirm("Token wirklich löschen? Danach musst du ihn neu eingeben.")) return;
+    localStorage.removeItem(TOKEN_STORAGE);
+    token="";
+    alert("Token gelöscht.");
+  };
+
+  document.getElementById("wipeAll").onclick = wipeAll;
+
+  (async ()=>{
+    try{
+      items = (await apiGet()).map(migrateItem);
+      render();
+    }catch(e){
+      alert("Konnte Daten nicht laden: " + e.message);
+    }
+  })();
+</script>
+</body>
+</html><header>
   <h1>Sachä wo z Müüsli u ds Tigerli chöi machä</h1>
   <div class="sub">Dauerhaft online (Google Sheet als Speicher) · Filterbar · „Gemacht“ direkt abhaken</div>
 
